@@ -383,7 +383,7 @@ allowedTracingUrls: [
 | `forwardConsoleLogs` | `[]` | 哪些 console 方法同时写日志（`'all'`，或 `debug`、`log`、`info`、`warn`、`error` 的子集） |
 | `trackSdkErrors` | `true` | 把 SDK 自身的问题写成应用的日志，每次页面加载最多几条 |
 | `defaultPrivacyLevel` | `mask` | `mask`、`mask-user-input` 或 `allow`：页面内容和输入内容上报多少 |
-| `compressIntakeRequests` | `false` | 浏览器支持时 gzip 压缩事件请求 |
+| `compressIntakeRequests` | `true` | 浏览器支持时 gzip 压缩事件请求和回放分段；页面关闭时发出的请求不压缩 |
 | `remoteConfiguration` | `false` | 启动前读取应用设置决定的采样率、隐私级别等 |
 | `appUrl` | `site` | MoleSignal 的访问地址，给 `getSessionReplayLink` 用 |
 | `plugins` | `[]` | 扩展 SDK 的插件，比如 `reactPlugin()` |

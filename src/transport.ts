@@ -746,7 +746,7 @@ export class EventTransport {
 class FetchRumTransport implements RumTransport {
   private readonly fetchImplementation?: typeof fetch;
 
-  constructor(private readonly compress = false) {
+  constructor(private readonly compress = true) {
     if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
       this.fetchImplementation = window.fetch.bind(window);
     } else if (typeof globalThis.fetch === 'function') {
@@ -760,9 +760,7 @@ class FetchRumTransport implements RumTransport {
     }
     // A request that may be the page's last goes as it is: it cannot wait for the compression.
     const compressed =
-      this.compress && request.kind === 'events' && !request.keepalive
-        ? await gzip(request.body)
-        : undefined;
+      this.compress && !request.keepalive ? await gzip(request.body) : undefined;
     const response = await this.fetchImplementation(request.url, {
       method: 'POST',
       headers: compressed

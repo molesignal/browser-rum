@@ -154,7 +154,7 @@ export function normalizeConfiguration(
     replayBatchSize: clampInteger(config.replayBatchSize, 100, 1, 200),
     maxQueueSize: clampInteger(config.maxQueueSize, 1_000, 20, 10_000),
     enablePersistentQueue: config.enablePersistentQueue ?? true,
-    compressIntakeRequests: config.compressIntakeRequests ?? false,
+    compressIntakeRequests: config.compressIntakeRequests ?? true,
     remoteConfiguration: config.remoteConfiguration ?? false,
     appUrl: normalizeAppUrl(config.appUrl),
     retryBaseDelay,

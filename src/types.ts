@@ -225,7 +225,10 @@ export interface RumInitConfiguration {
   maxQueueSize?: number;
   /** Persist unsent telemetry in IndexedDB. Defaults to true. */
   enablePersistentQueue?: boolean;
-  /** Gzip the requests of events where the browser can. Defaults to false. */
+  /**
+   * Gzip the requests of events and replay segments where the browser can. A request sent as the
+   * page closes goes as it is. Defaults to true.
+   */
   compressIntakeRequests?: boolean;
   /**
    * Read what the settings of the application decide from the server before starting, and let it

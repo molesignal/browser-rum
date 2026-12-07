@@ -1,4 +1,14 @@
+import { gunzipSync } from 'node:zlib';
+
 import { contractViolations, sessionStartViolations } from '../support/contract.mjs';
+
+/** The JSON the SDK sent, gunzipped when it compressed the request. */
+function readBody(request) {
+  const buffer = request.postDataBuffer();
+  if (!buffer) return undefined;
+  const raw = request.headers()['content-encoding'] === 'gzip' ? gunzipSync(buffer) : buffer;
+  return JSON.parse(raw.toString('utf8'));
+}
 
 /**
  * Stands in for the MoleSignal server: answers the RUM endpoints, keeps what
@@ -17,7 +27,7 @@ export async function collectRum(page, context = page.context()) {
     const request = route.request();
     let body;
     try {
-      body = request.postDataJSON();
+      body = readBody(request);
     } catch {
       body = undefined;
     }

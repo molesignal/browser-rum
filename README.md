@@ -428,7 +428,7 @@ allowedTracingUrls: [
 | `allowedTracingUrls` | same origin | Requests that receive and contribute trace context |
 | `traceSampleRate` | `100` | Percentage of the traces requests start that a back end is asked to keep (the W3C sampled flag) |
 | `enablePersistentQueue` | `true` | Recover unsent telemetry from IndexedDB after a reload |
-| `compressIntakeRequests` | `false` | Gzip the requests of events where the browser can |
+| `compressIntakeRequests` | `true` | Gzip the requests of events and replay segments where the browser can. A request sent as the page closes goes uncompressed |
 | `remoteConfiguration` | `false` | Read the sample rates, privacy level and the like the application's settings decide before starting |
 | `appUrl` | `site` | Where people open MoleSignal, for `getSessionReplayLink` |
 | `plugins` | `[]` | What extends the SDK, such as `reactPlugin()` |

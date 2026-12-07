@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 
 import { getRum, init, initRum, molesignalRum } from '../dist/index.js';
 import {
@@ -297,6 +298,42 @@ test('tracking consent gates identifiers, sessions, listeners, and uploads', asy
   } finally {
     browser.restore();
   }
+});
+
+async function sentIntake(configuration) {
+  const sent = [];
+  const browser = installBrowser({
+    fetch: async (input, init) => {
+      if (String(input).includes('/api/v1/rum/')) sent.push({ url: String(input), init });
+      return new Response('{"accepted":1,"rejected":[]}', { status: 200 });
+    },
+  });
+  try {
+    const client = initRum(quietConfiguration(configuration));
+
+    client.addAction('checkout');
+    await client.flush();
+    await client.stop();
+  } finally {
+    browser.restore();
+  }
+
+  return sent.filter((request) => request.url.endsWith('/rum/events'));
+}
+
+test('events are gzipped by default and sent as they are when compression is off', async () => {
+  const [compressed] = await sentIntake({});
+
+  assert.equal(new Headers(compressed.init.headers).get('content-encoding'), 'gzip');
+
+  const inflated = gunzipSync(Buffer.from(await compressed.init.body.arrayBuffer()));
+
+  assert.ok(JSON.parse(inflated.toString('utf8')).some((event) => event.type === 'action'));
+
+  const [plain] = await sentIntake({ compressIntakeRequests: false });
+
+  assert.equal(new Headers(plain.init.headers).get('content-encoding'), null);
+  assert.ok(JSON.parse(plain.init.body).some((event) => event.type === 'action'));
 });
 
 test('fetch becomes a resource event with W3C trace context', async (t) => {

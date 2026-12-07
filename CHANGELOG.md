@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `compressIntakeRequests` defaults to `true`, and replay segments are gzipped as well as events. A
+  request sent as the page closes still goes uncompressed. Gzipped replay segments need a MoleSignal
+  server that decompresses `POST /api/v1/rum/replay`; set `compressIntakeRequests: false` for an
+  older one.
+
 ## 0.5.0
 
 ### Changed
