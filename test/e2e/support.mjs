@@ -51,6 +51,10 @@ export async function collectRum(page, context = page.context()) {
     });
   };
   await context.route('**/api/v1/rum/**', handler);
+  // Pages that start the SDK themselves (the CDN snippet) read these.
+  await context.addInitScript((options) => {
+    window.__e2eRumOptions = options;
+  }, readableBodies(page));
 
   const events = (type) =>
     state.requests
@@ -83,9 +87,23 @@ export async function collectRum(page, context = page.context()) {
   };
 }
 
+/**
+ * What the SDK is booted with so that the stand-in server can read what it sends: Playwright hands
+ * over no body for a request WebKit sends as a Blob, which a gzipped one is. Chromium reads both,
+ * and its tests cover compression.
+ */
+function readableBodies(page) {
+  return page.context().browser()?.browserType().name() === 'webkit'
+    ? { compressIntakeRequests: false }
+    : {};
+}
+
 /** Boots the SDK in the fixture page; `overrides` must be JSON. */
 export function boot(page, overrides = {}) {
-  return page.evaluate((options) => window.bootRum(options), overrides);
+  return page.evaluate((options) => window.bootRum(options), {
+    ...readableBodies(page),
+    ...overrides,
+  });
 }
 
 export function flush(page) {

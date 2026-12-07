@@ -622,7 +622,7 @@ test('rrweb records a masked full snapshot and the view says the session has a r
   expect(events.some((event) => event.type === 2)).toBe(true);
   expect(JSON.stringify(events)).not.toContain('super-secret-input-value');
   expect(segments[0]).toMatchObject({ seq: 1 });
-  expect(segments[0].session_id).toBe(rum.events('view')[0].session.id);
+  expect(segments[0].sessionId).toBe(rum.events('view')[0].session.id);
   expect(segments.map((segment) => segment.seq)).toEqual(
     segments.map((_, index) => index + 1),
   );
@@ -635,6 +635,22 @@ test('rrweb records a masked full snapshot and the view says the session has a r
     .toBe(true);
   const requests = rum.requests.filter((request) => request.kind === 'replay');
   expect(requests[0].url).toBe('http://127.0.0.1:4173/api/v1/rum/replay');
+});
+
+test('events go gzipped where the browser can compress them', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright reads no body of a request WebKit sends as a Blob');
+
+  const rum = await start(page, {});
+  await page.evaluate(() => window.rum.addAction('compressed'));
+  await flush(page);
+
+  await expect
+    .poll(() => rum.events('action').some((event) => event.action.target.name === 'compressed'))
+    .toBe(true);
+  const request = rum.requests.find(
+    (sent) => sent.kind === 'events' && sent.body?.some?.((event) => event.type === 'action'),
+  );
+  expect(request.headers['content-encoding']).toBe('gzip');
 });
 
 test('the browser bundle loads asynchronously, queues onReady callbacks and records replay', async ({
